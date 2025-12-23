@@ -1,0 +1,143 @@
+@model task_managment_system_practice.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-3"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+        <p class="text-muted">Welcome back, @User.Identity.Name! Here's an overview of your task management system.</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <i class="bi bi-list-task text-primary" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">@Model.TotalTasks</h3>
+                <p class="text-muted mb-0">Total Tasks</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-hourglass-split text-warning" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">@Model.PendingTasks</h3>
+                <p class="text-muted mb-0">Pending Tasks</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">@Model.CompletedTasks</h3>
+                <p class="text-muted mb-0">Completed Tasks</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info">
+            <div class="card-body text-center">
+                <i class="bi bi-people text-info" style="font-size: 2rem;"></i>
+                <h3 class="mt-2">@Model.TotalUsers</h3>
+                <p class="text-muted mb-0">Total Users</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Tasks</h5>
+                <a asp-action="CreateTask" class="btn btn-light btn-sm">
+                    <i class="bi bi-plus-circle"></i> Create New Task
+                </a>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentTasks.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Assigned To</th>
+                                    <th>Deadline</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var task in Model.RecentTasks)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@task.Title</strong>
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-person"></i> @task.AssignedTo?.Username
+                                        </td>
+                                        <td>
+                                            @task.Deadline.ToString("MMM dd, yyyy")
+                                            @if (task.Deadline < DateTime.UtcNow && task.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                                            {
+                                                <span class="badge bg-danger ms-1">Overdue</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (task.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-hourglass-split"></i> Pending
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle"></i> Completed
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>@task.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a asp-action="TaskDetails" asp-route-id="@task.TaskId" class="btn btn-outline-primary" title="View Details">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a asp-action="EditTask" asp-route-id="@task.TaskId" class="btn btn-outline-secondary" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a asp-action="Tasks" class="btn btn-primary">
+                            <i class="bi bi-list-task"></i> View All Tasks
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No tasks yet. Create your first task to get started!</p>
+                        <a asp-action="CreateTask" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Create Task
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

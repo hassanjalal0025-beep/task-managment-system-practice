@@ -1,0 +1,139 @@
+@model task_managment_system_practice.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Task Details";
+}
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-file-text"></i> Task Details</h4>
+                <div>
+                    @if (Model.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                    {
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-hourglass-split"></i> Pending
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle"></i> Completed
+                        </span>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <h3>@Model.Title</h3>
+                        @if (Model.Deadline < DateTime.UtcNow && Model.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                        {
+                            <span class="badge bg-danger">Overdue</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-person-badge"></i> Assigned By</h6>
+                                <p class="mb-0"><strong>@Model.AssignedBy?.Username</strong></p>
+                                <small class="text-muted">@Model.AssignedBy?.Email</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-calendar-event"></i> Deadline</h6>
+                                <p class="mb-0"><strong>@Model.Deadline.ToString("MMMM dd, yyyy hh:mm tt")</strong></p>
+                                @if (Model.Deadline < DateTime.UtcNow && Model.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                                {
+                                    <small class="text-danger">
+                                        <i class="bi bi-exclamation-triangle"></i> This task is overdue!
+                                    </small>
+                                }
+                                else if (Model.Deadline.Subtract(DateTime.UtcNow).TotalDays <= 1 && Model.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                                {
+                                    <small class="text-warning">
+                                        <i class="bi bi-clock"></i> Due soon!
+                                    </small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-clock-history"></i> Created</h6>
+                                <p class="mb-0"><strong>@Model.CreatedAt.ToString("MMMM dd, yyyy hh:mm tt")</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-clock"></i> Last Updated</h6>
+                                <p class="mb-0"><strong>@Model.UpdatedAt.ToString("MMMM dd, yyyy hh:mm tt")</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-file-text"></i> Description</h6>
+                                @if (!string.IsNullOrEmpty(Model.Description))
+                                {
+                                    <p class="mb-0" style="white-space: pre-line;">@Model.Description</p>
+                                }
+                                else
+                                {
+                                    <p class="text-muted mb-0">No description provided.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Dashboard" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to My Tasks
+                            </a>
+                            <div>
+                                @if (Model.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                                {
+                                    <form asp-action="MarkAsCompleted" asp-route-id="@Model.TaskId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="bi bi-check-circle"></i> Mark as Completed
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="MarkAsPending" asp-route-id="@Model.TaskId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-warning">
+                                            <i class="bi bi-arrow-counterclockwise"></i> Reopen Task
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

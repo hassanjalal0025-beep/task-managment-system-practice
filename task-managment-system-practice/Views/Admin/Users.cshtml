@@ -1,0 +1,91 @@
+@model IEnumerable<task_managment_system_practice.Models.User>
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-3"><i class="bi bi-people"></i> Manage Users</h2>
+        <p class="text-muted">View and manage all registered users in the system.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Tasks Assigned</th>
+                                    <th>Registered On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <i class="bi bi-person-circle"></i> <strong>@user.Username</strong>
+                                        </td>
+                                        <td>@user.Email</td>
+                                        <td>
+                                            @if (user.Role == task_managment_system_practice.Models.UserRole.Admin)
+                                            {
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-shield-check"></i> Admin
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary">
+                                                    <i class="bi bi-person"></i> User
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">@user.AssignedTasks.Count tasks</span>
+                                        </td>
+                                        <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a asp-action="UserDetails" asp-route-id="@user.UserId" class="btn btn-outline-primary" title="View Details">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a asp-action="UserTasks" asp-route-id="@user.UserId" class="btn btn-outline-info" title="View Tasks">
+                                                    <i class="bi bi-list-task"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-muted">
+                            Total Users: <strong>@Model.Count()</strong> 
+                            (Admins: @Model.Count(u => u.Role == task_managment_system_practice.Models.UserRole.Admin), 
+                            Regular Users: @Model.Count(u => u.Role == task_managment_system_practice.Models.UserRole.User))
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-people" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No users found in the system.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

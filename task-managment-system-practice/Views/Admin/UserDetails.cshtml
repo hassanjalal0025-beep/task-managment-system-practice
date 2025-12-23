@@ -1,0 +1,149 @@
+@model task_managment_system_practice.Models.User
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-person-circle"></i> User Profile</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-person"></i> Username</h6>
+                                <p class="mb-0"><strong>@Model.Username</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-envelope"></i> Email</h6>
+                                <p class="mb-0"><strong>@Model.Email</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-shield"></i> Role</h6>
+                                @if (Model.Role == task_managment_system_practice.Models.UserRole.Admin)
+                                {
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-shield-check"></i> Admin
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        <i class="bi bi-person"></i> User
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-calendar-check"></i> Registered</h6>
+                                <p class="mb-0"><strong>@Model.CreatedAt.ToString("MMMM dd, yyyy")</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-2"><i class="bi bi-list-task"></i> Total Tasks</h6>
+                                <p class="mb-0"><strong>@Model.AssignedTasks.Count</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="mb-3"><i class="bi bi-list-task"></i> Assigned Tasks</h5>
+                        @if (Model.AssignedTasks.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Assigned By</th>
+                                            <th>Deadline</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var task in Model.AssignedTasks.OrderByDescending(t => t.CreatedAt))
+                                        {
+                                            <tr>
+                                                <td><strong>@task.Title</strong></td>
+                                                <td><i class="bi bi-person-badge"></i> @task.AssignedBy?.Username</td>
+                                                <td>
+                                                    @task.Deadline.ToString("MMM dd, yyyy")
+                                                    @if (task.Deadline < DateTime.UtcNow && task.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                                                    {
+                                                        <span class="badge bg-danger ms-1">Overdue</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (task.Status == task_managment_system_practice.Models.TaskStatus.Pending)
+                                                    {
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="bi bi-hourglass-split"></i> Pending
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-success">
+                                                            <i class="bi bi-check-circle"></i> Completed
+                                                        </span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <a asp-action="TaskDetails" asp-route-id="@task.TaskId" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i> View
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> No tasks assigned to this user yet.
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Users" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Users
+                            </a>
+                            <a asp-action="UserTasks" asp-route-id="@Model.UserId" class="btn btn-primary">
+                                <i class="bi bi-list-task"></i> View All Tasks
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
